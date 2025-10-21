@@ -8,6 +8,7 @@ const navigation = [
   { name: 'Posts', href: '/posts' },
   { name: 'Categories', href: '/categories' },
   { name: 'Create Post', href: '/posts/create' },
+  { name: 'Create Category', href: '/categories/create' },
 ];
 
 export function Navigation() {
