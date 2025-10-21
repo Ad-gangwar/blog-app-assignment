@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const navigation = [
   { name: 'Home', href: '/' },
+  { name: 'Dashboard', href: '/dashboard' },
   { name: 'Posts', href: '/posts' },
   { name: 'Categories', href: '/categories' },
   { name: 'Create Post', href: '/posts/create' },

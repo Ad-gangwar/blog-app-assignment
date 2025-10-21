@@ -196,4 +196,57 @@ export const postsRouter = router({
 
       return post;
     }),
+
+  // Get post statistics for dashboard
+  getStats: publicProcedure.query(async () => {
+    const [totalPosts] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts);
+
+    const [publishedPosts] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts)
+      .where(eq(posts.published, true));
+
+    const [draftPosts] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(posts)
+      .where(eq(posts.published, false));
+
+    return {
+      total: totalPosts.count,
+      published: publishedPosts.count,
+      drafts: draftPosts.count,
+    };
+  }),
+
+  // Get recent posts for dashboard
+  getRecent: publicProcedure
+    .input(z.object({
+      limit: z.number().min(1).max(20).default(5),
+      includeDrafts: z.boolean().default(false),
+    }))
+    .query(async ({ input }) => {
+      const conditions = [];
+      
+      if (!input.includeDrafts) {
+        conditions.push(eq(posts.published, true));
+      }
+
+      const result = await db
+        .select({
+          id: posts.id,
+          title: posts.title,
+          slug: posts.slug,
+          published: posts.published,
+          createdAt: posts.createdAt,
+          updatedAt: posts.updatedAt,
+        })
+        .from(posts)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(posts.updatedAt))
+        .limit(input.limit);
+
+      return result;
+    }),
 });

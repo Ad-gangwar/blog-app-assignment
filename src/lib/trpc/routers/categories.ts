@@ -112,4 +112,15 @@ export const categoriesRouter = router({
       
       return categoryPosts;
     }),
+
+  // Get category statistics for dashboard
+  getStats: publicProcedure.query(async () => {
+    const [totalCategories] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(categories);
+
+    return {
+      total: totalCategories.count,
+    };
+  }),
 });
